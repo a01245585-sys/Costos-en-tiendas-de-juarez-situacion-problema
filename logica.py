@@ -1,175 +1,196 @@
-# logica.py: los cálculos y los textos de tu app.
-# La app muestra lo que guardes en las variables de este archivo.
-# No necesitas cambiar app.py.
-# Solo ciclos, condicionales, listas y funciones.
-
+﻿# logica.py: cálculos y textos que muestra la app.
 from datos import cargar
 
-
-# ==============================================================
-# TU BASE DE DATOS
-# ==============================================================
-# Cambia el nombre por el del archivo CSV de tu base de datos.
-# Los archivos están en la carpeta bases_de_datos.
-# Para ver los nombres de las columnas, abre la app y, en Inicio,
-# haz clic en "Ver una fila de la base de datos".
-
-ARCHIVO = "vuelos_el_paso.csv"
-
+ARCHIVO = "precios_juarez.csv"
 filas = cargar(ARCHIVO)
 
+nombre_app = "Precios de tiendas en Ciudad Juárez"
+descripcion_app = "Compara precios de productos y cambios de precio reportados en la base de PROFECO para Ciudad Juárez."
+persona = "Pablo, un ciudadano promedio que se acaba de independizar y quiere comprar una casa"
+quien_es = "Busca una zona donde vivir con precios accesibles y tiendas con precios estables."
+decision = "Identificar las colonias con precios más bajos y las tiendas cuyos precios han cambiado menos."
 
-# ==============================================================
-# TU APP
-# ==============================================================
-
-# El nombre de la app y una frase que diga para qué sirve. Por ejemplo:
-#   nombre_app = "Vuelos de El Paso a Dallas"
-#   descripcion_app = "Qué vuelo reservar para llegar a tiempo a una junta en Dallas."
-nombre_app = "Nombre de la app"
-descripcion_app = "Una frase que diga para qué sirve la app."
-
-# La persona para quien es la app: quién es y qué necesita decidir. Por ejemplo:
-#   persona = "Mariana, ingeniera de procesos"
-#   quien_es = "Trabaja en una maquiladora de Juárez y vuela seguido a Dallas para juntas."
-#   decision = "Qué vuelo reservar para llegar a tiempo a la junta."
-persona = "Nombre de la persona"
-quien_es = "Quién es y en qué situación está."
-decision = "Lo que necesita decidir."
-
-
-# ==============================================================
 # PREGUNTA 1
-# ==============================================================
-
-# Escribe tu pregunta. Por ejemplo: "¿Con qué aerolínea es más probable llegar a tiempo?"
-pregunta_1 = "La pregunta"
-
-# ---------- Funciones auxiliares ----------
-# Si necesitas funciones que se usan en la respuesta o en la gráfica, escríbelas aquí,
-# como en el logica.py de la app de ejemplo.
+pregunta_1 = "¿En qué supermercado subió el precio de menos productos de la canasta básica?"
+CADENAS = ["Bodega Aurrera", "Walmart", "Hipermercado Soriana", "Soriana Super", "S-Mart"]
 
 
+def canasta_con_dos_precios():
+    productos = []
+    for fila in filas:
+        if (fila["canasta_basica"] == "Sí" and fila["precio_2025"] is not None
+                and fila["precio_2026"] is not None):
+            productos.append(fila)
+    return productos
 
 
-# ---------- Respuesta ----------
-# Escribe el cálculo dentro de esta función y regresa la respuesta.
-# Puedes crear funciones auxiliares y llamarlas dentro de esta función.
+def porcentaje_de_aumentos(productos, cadena):
+    total = 0
+    aumentos = 0
+    for fila in productos:
+        if fila["cadena"] == cadena:
+            total += 1
+            if fila["precio_2026"] > fila["precio_2025"]:
+                aumentos += 1
+    if total == 0:
+        return 0
+    return round(aumentos / total * 100, 1)
+
+
 def calcular_respuesta_1():
-    return "La respuesta"
+    productos = canasta_con_dos_precios()
+    mejor_cadena = CADENAS[0]
+    menor = porcentaje_de_aumentos(productos, mejor_cadena)
+    for cadena in CADENAS[1:]:
+        porcentaje = porcentaje_de_aumentos(productos, cadena)
+        if porcentaje < menor:
+            menor = porcentaje
+            mejor_cadena = cadena
+    return mejor_cadena
+
 
 respuesta_1 = calcular_respuesta_1()
+titulo_grafica_1 = "Productos de la canasta que subieron de precio (%)"
+opciones_grafica_1 = CADENAS
 
-# ---------- Gráfica (opcional, puntos extra) ----------
-# Si no vas a hacer la gráfica, deja la lista de opciones vacía: opciones_grafica_1 = []
-# Una barra por cada opción que comparas. Por ejemplo, para comparar aerolíneas:
-#   titulo_grafica_1 = "Porcentaje de vuelos que llegan a tiempo, por aerolínea"
-#   opciones_grafica_1 = ["American", "Southwest"]
-#   calcular_valores_grafica_1(opciones_grafica_1) regresa [76.3, 79.1]
-titulo_grafica_1 = "Título de la gráfica"
 
-# Las opciones que comparas: una barra por cada una.
-opciones_grafica_1 = ["A", "B", "C"]
-
-# Recibe las opciones y regresa la lista con el valor de cada una, en el mismo orden.
 def calcular_valores_grafica_1(opciones):
+    productos = canasta_con_dos_precios()
     valores = []
     for opcion in opciones:
-        # Calcula el valor que la gráfica debe mostrar para cada opción. Por ejemplo:
-        #   valor = porcentaje_de_aerolinea(vuelos_dallas, opcion)
-        valor = 10
-        valores.append(valor)
+        valores.append(porcentaje_de_aumentos(productos, opcion))
     return valores
+
 
 valores_grafica_1 = calcular_valores_grafica_1(opciones_grafica_1)
-
-# ---------- Cómo se calculó ----------
-# Un texto por paso, en orden. Por ejemplo:
-#   "Se separaron los vuelos de El Paso a Dallas."
 pasos_1 = [
-    "El primer paso del cálculo.",
-    "El segundo paso.",
-    "El último paso.",
+    "Se usaron productos marcados como parte de la canasta básica con precios registrados en 2025 y 2026.",
+    "Se compararon los cinco supermercados seleccionados.",
+    "Para cada supermercado se calculó qué porcentaje de sus productos subió de precio.",
+    "La respuesta es el supermercado con el porcentaje más bajo.",
 ]
 
-
-# ==============================================================
 # PREGUNTA 2
-# ==============================================================
-
-# Igual que en la pregunta 1.
-pregunta_2 = "La pregunta"
-
-# ---------- Funciones auxiliares ----------
+pregunta_2 = "¿En qué colonia se registró el menor precio promedio de la canasta básica en 2026?"
+MINIMO_REGISTROS_COLONIA = 10
 
 
+def canasta_con_precio_actual():
+    productos = []
+    for fila in filas:
+        if fila["canasta_basica"] == "Sí" and fila["precio_2026"] is not None:
+            productos.append(fila)
+    return productos
 
 
-# ---------- Respuesta ----------
+def colonias_con_cobertura_suficiente(productos):
+    conteos = {}
+    for fila in productos:
+        colonia = fila["colonia"]
+        conteos[colonia] = conteos.get(colonia, 0) + 1
+    opciones = []
+    for colonia in conteos:
+        if conteos[colonia] >= MINIMO_REGISTROS_COLONIA:
+            opciones.append(colonia)
+    return opciones
+
+
+def promedio_precio_colonia(productos, colonia):
+    suma = 0
+    total = 0
+    for fila in productos:
+        if fila["colonia"] == colonia:
+            suma += fila["precio_2026"]
+            total += 1
+    if total == 0:
+        return 0
+    return round(suma / total, 2)
+
+
 def calcular_respuesta_2():
-    return "La respuesta"
+    productos = canasta_con_precio_actual()
+    opciones = colonias_con_cobertura_suficiente(productos)
+    if len(opciones) == 0:
+        return "No hay suficientes datos"
+    mejor_colonia = opciones[0]
+    menor = promedio_precio_colonia(productos, mejor_colonia)
+    for colonia in opciones[1:]:
+        promedio = promedio_precio_colonia(productos, colonia)
+        if promedio < menor:
+            mejor_colonia = colonia
+            menor = promedio
+    return mejor_colonia + " ($" + str(menor) + " promedio)"
+
 
 respuesta_2 = calcular_respuesta_2()
+titulo_grafica_2 = "Precio promedio de la canasta por colonia en 2026 ($)"
+opciones_grafica_2 = colonias_con_cobertura_suficiente(canasta_con_precio_actual())
 
-# ---------- Gráfica (opcional, puntos extra) ----------
-titulo_grafica_2 = "Título de la gráfica"
-
-opciones_grafica_2 = []
 
 def calcular_valores_grafica_2(opciones):
+    productos = canasta_con_precio_actual()
     valores = []
     for opcion in opciones:
-        # Calcula el valor que la gráfica debe mostrar para cada opción.
-        valor = 10
-        valores.append(valor)
+        valores.append(promedio_precio_colonia(productos, opcion))
     return valores
+
 
 valores_grafica_2 = calcular_valores_grafica_2(opciones_grafica_2)
-
-# ---------- Cómo se calculó ----------
 pasos_2 = [
-    "El primer paso del cálculo.",
-    "El segundo paso.",
-    "El último paso.",
+    "Se tomaron los productos de la canasta básica con precio registrado en 2026.",
+    "Se calculó el precio promedio por colonia; se consideraron colonias con al menos 10 registros para evitar resultados basados en muy pocos productos.",
+    "La respuesta es la colonia con el promedio más bajo. El promedio depende de los productos disponibles en cada colonia.",
 ]
 
-
-# ==============================================================
 # PREGUNTA 3
-# ==============================================================
-
-# Igual que en la pregunta 1.
-pregunta_3 = "La pregunta"
-
-# ---------- Funciones auxiliares ----------
+pregunta_3 = "¿Qué supermercado tuvo el menor cambio porcentual promedio de precios entre 2025 y 2026?"
+CADENAS_CON_COMPARACION = ["Bodega Aurrera", "Walmart", "Hipermercado Soriana", "Soriana Super", "S-Mart"]
 
 
+def cambio_promedio_porcentual(productos, cadena):
+    suma = 0
+    total = 0
+    for fila in productos:
+        if fila["cadena"] == cadena:
+            precio_anterior = fila["precio_2025"]
+            precio_actual = fila["precio_2026"]
+            if precio_anterior is not None and precio_actual is not None and precio_anterior != 0:
+                suma += (precio_actual - precio_anterior) / precio_anterior * 100
+                total += 1
+    if total == 0:
+        return 0
+    return round(suma / total, 2)
 
 
-# ---------- Respuesta ----------
 def calcular_respuesta_3():
-    return "La respuesta"
+    productos = canasta_con_dos_precios()
+    mejor_cadena = CADENAS_CON_COMPARACION[0]
+    menor_cambio = cambio_promedio_porcentual(productos, mejor_cadena)
+    for cadena in CADENAS_CON_COMPARACION[1:]:
+        cambio = cambio_promedio_porcentual(productos, cadena)
+        if cambio < menor_cambio:
+            mejor_cadena = cadena
+            menor_cambio = cambio
+    return mejor_cadena + " (" + str(menor_cambio) + "%)"
+
 
 respuesta_3 = calcular_respuesta_3()
+titulo_grafica_3 = "Cambio porcentual promedio de precios (2025 a 2026)"
+opciones_grafica_3 = CADENAS_CON_COMPARACION
 
-# ---------- Gráfica (opcional, puntos extra) ----------
-titulo_grafica_3 = "Título de la gráfica"
-
-opciones_grafica_3 = []
 
 def calcular_valores_grafica_3(opciones):
+    productos = canasta_con_dos_precios()
     valores = []
     for opcion in opciones:
-        # Calcula el valor que la gráfica debe mostrar para cada opción.
-        valor = 10
-        valores.append(valor)
+        valores.append(cambio_promedio_porcentual(productos, opcion))
     return valores
 
-valores_grafica_3 = calcular_valores_grafica_3(opciones_grafica_3)
 
-# ---------- Cómo se calculó ----------
+valores_grafica_3 = calcular_valores_grafica_3(opciones_grafica_3)
 pasos_3 = [
-    "El primer paso del cálculo.",
-    "El segundo paso.",
-    "El último paso.",
+    "Se compararon solo productos de la canasta básica con precio registrado en ambos años.",
+    "Para cada producto y supermercado se calculó el cambio porcentual: (precio 2026 - precio 2025) / precio 2025 × 100.",
+    "Se promediaron esos cambios por supermercado. Un resultado negativo indica que, en promedio, los precios bajaron.",
+    "La respuesta es el supermercado con el menor cambio porcentual promedio.",
 ]

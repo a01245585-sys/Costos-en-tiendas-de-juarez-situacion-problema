@@ -1,4 +1,4 @@
-# app.py: la pantalla de la app.
+# app.py: la pantalla de la app
 # Muestra las variables de logica.py: no necesitas cambiar este archivo.
 # Si quieres cambiar los colores o la tipografía, usa .streamlit/config.toml.
 
