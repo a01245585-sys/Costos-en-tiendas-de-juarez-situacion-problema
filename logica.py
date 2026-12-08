@@ -1,4 +1,4 @@
-﻿# logica.py: cálculos y textos que muestra la app.
+# logica.py: cálculos y textos que muestra la app.
 from datos import cargar
 
 ARCHIVO = "precios_juarez.csv"
@@ -46,7 +46,7 @@ def calcular_respuesta_1():
         if porcentaje < menor:
             menor = porcentaje
             mejor_cadena = cadena
-    return mejor_cadena
+    return mejor_cadena,menor
 
 
 respuesta_1 = calcular_respuesta_1()
