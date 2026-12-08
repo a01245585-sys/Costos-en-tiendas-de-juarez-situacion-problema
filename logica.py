@@ -46,7 +46,7 @@ def calcular_respuesta_1():
         if porcentaje < menor:
             menor = porcentaje
             mejor_cadena = cadena
-    return mejor_cadena,menor,"%"
+    return mejor_cadena + " (" + str(menor) + "% de productos) "
 
 
 respuesta_1 = calcular_respuesta_1()
